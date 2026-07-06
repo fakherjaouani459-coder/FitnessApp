@@ -1,0 +1,1199 @@
+<!DOCTYPE html>
+<html lang="it">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FitnessApp - Il tuo coach personale</title>
+    <!-- FontAwesome per icone premium -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <style>
+        :root {
+            --bg-dark: #000000;
+            --bg-card: #121212;
+            --border-color: #262626;
+            --text-primary: #ffffff;
+            --text-secondary: #a8a8a8;
+            --accent-gradient: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            --accent-solid: #e6683c;
+            --success: #00f2fe;
+            --error: #ed4956;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-dark);
+            color: var(--text-primary);
+            display: flex;
+            justify-content: center;
+            min-height: 100vh;
+        }
+
+        /* Contenitori Principali */
+        .app-container {
+            width: 100%;
+            max-width: 480px;
+            min-height: 100vh;
+            background-color: var(--bg-dark);
+            border: 1px solid var(--border-color);
+            position: relative;
+            display: none; /* Gestito da JS */
+            flex-direction: column;
+        }
+
+        .app-container.active {
+            display: flex;
+        }
+
+        /* --- STILI SCHERMATA LOGIN / REGISTRAZIONE --- */
+        .auth-wrapper {
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            padding: 40px 30px;
+            min-height: 100vh;
+            background: radial-gradient(circle at top right, rgba(230,104,60,0.1), transparent 40%), var(--bg-dark);
+        }
+
+        .auth-logo {
+            font-size: 2.5em;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-align: center;
+            margin-bottom: 10px;
+            letter-spacing: -1px;
+        }
+
+        .auth-subtitle {
+            text-align: center;
+            color: var(--text-secondary);
+            margin-bottom: 40px;
+            font-size: 0.95em;
+        }
+
+        .auth-box {
+            background-color: var(--bg-card);
+            padding: 25px;
+            border-radius: 16px;
+            border: 1px solid var(--border-color);
+            box-shadow: 0 10px 30px rgba(0,0,0,0.5);
+            display: none; /* Gestito da JS */
+            animation: fadeIn 0.4s ease-out;
+        }
+
+        .auth-box.active {
+            display: block;
+        }
+
+        .auth-switch {
+            text-align: center;
+            margin-top: 20px;
+            font-size: 0.9em;
+            color: var(--text-secondary);
+        }
+
+        .auth-switch span {
+            color: var(--accent-solid);
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        /* Form di Profilo & Auth */
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            font-size: 0.85em;
+            color: var(--text-secondary);
+            margin-bottom: 6px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 14px;
+            background-color: #1a1a1a;
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1em;
+            outline: none;
+            transition: border-color 0.2s;
+        }
+
+        .form-control:focus {
+            border-color: var(--accent-solid);
+        }
+
+        .btn-gradient {
+            background: var(--accent-gradient);
+            color: white;
+            border: none;
+            padding: 14px;
+            border-radius: 8px;
+            font-size: 1em;
+            font-weight: 700;
+            cursor: pointer;
+            width: 100%;
+            transition: opacity 0.2s, transform 0.1s;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .btn-gradient:active {
+            opacity: 0.8;
+            transform: scale(0.98);
+        }
+
+        /* --- STILI MAIN APP --- */
+        .main-app {
+            padding-bottom: 90px;
+        }
+
+        .app-header {
+            background-color: var(--bg-dark);
+            border-bottom: 1px solid var(--border-color);
+            padding: 15px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .app-logo-small {
+            font-size: 1.4em;
+            font-weight: 800;
+            background: var(--accent-gradient);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            letter-spacing: -0.5px;
+        }
+
+        .header-actions i {
+            font-size: 1.2em;
+            color: var(--text-secondary);
+            cursor: pointer;
+            margin-left: 15px;
+            transition: color 0.2s;
+        }
+
+        .header-actions i:hover { color: var(--text-primary); }
+
+        .content-section {
+            display: none;
+            padding: 20px;
+            flex-grow: 1;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        .content-section.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(8px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        h2 {
+            font-size: 1.4em;
+            margin-bottom: 15px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        /* Menu a Tendina */
+        .dropdown-select {
+            width: 100%;
+            padding: 14px;
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: var(--text-primary);
+            font-size: 1em;
+            font-weight: 600;
+            outline: none;
+            margin-bottom: 20px;
+            cursor: pointer;
+        }
+
+        /* Cards stile Instagram */
+        .app-card {
+            background-color: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 16px;
+            margin-bottom: 12px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: background-color 0.2s;
+        }
+
+        .card-info {
+            flex-grow: 1;
+            padding-right: 15px;
+        }
+
+        .card-tag {
+            font-size: 0.75em;
+            text-transform: uppercase;
+            font-weight: 700;
+            color: var(--accent-solid);
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+        }
+
+        .card-title {
+            font-weight: 700;
+            font-size: 1.05em;
+            margin-bottom: 4px;
+        }
+
+        .card-desc {
+            font-size: 0.9em;
+            color: var(--text-secondary);
+            line-height: 1.4;
+        }
+
+        .card-actions {
+            display: flex;
+            gap: 12px;
+        }
+
+        .action-icon {
+            font-size: 1.1em;
+            color: var(--text-secondary);
+            cursor: pointer;
+            background: none;
+            border: none;
+            transition: color 0.2s;
+        }
+
+        .action-icon:hover { color: var(--text-primary); }
+        .action-icon.delete:hover { color: var(--error); }
+
+        /* Checkbox della spesa */
+        .cart-checkbox {
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            border: 2px solid var(--border-color);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            cursor: pointer;
+            margin-right: 12px;
+            transition: all 0.2s;
+            flex-shrink: 0;
+        }
+
+        .cart-checkbox.checked {
+            background: var(--accent-gradient);
+            border-color: transparent;
+        }
+
+        .cart-checkbox i {
+            font-size: 0.75em;
+            color: white;
+            display: none;
+        }
+
+        .cart-checkbox.checked i { display: block; }
+
+        .app-card.in-cart { opacity: 0.4; }
+        .app-card.in-cart .card-title { text-decoration: line-through; }
+
+        /* Sezione Progresso Peso */
+        .progress-log-list {
+            margin-top: 15px;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+
+        .progress-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid var(--border-color);
+            font-size: 0.95em;
+        }
+
+        /* Floating Nav Bar Bottom */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            width: 100%;
+            max-width: 480px;
+            background-color: var(--bg-dark);
+            border-top: 1px solid var(--border-color);
+            display: flex;
+            justify-content: space-around;
+            padding: 10px 0;
+            z-index: 1000;
+        }
+
+        .nav-tab {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            color: var(--text-secondary);
+            font-size: 0.7em;
+            font-weight: 600;
+            cursor: pointer;
+            text-decoration: none;
+            gap: 4px;
+            width: 20%;
+        }
+
+        .nav-tab.active { color: var(--text-primary); }
+        .nav-tab i { font-size: 1.6em; }
+
+        .btn-add-card {
+            background-color: var(--bg-card);
+            border: 1px dashed var(--border-color);
+            border-radius: 12px;
+            padding: 14px;
+            color: var(--text-secondary);
+            font-weight: 600;
+            text-align: center;
+            cursor: pointer;
+            margin-top: 10px;
+            transition: all 0.2s;
+        }
+
+        .btn-add-card:hover {
+            border-color: var(--text-secondary);
+            color: var(--text-primary);
+        }
+
+        /* Messaggi di Errore */
+        .error-msg {
+            color: var(--error);
+            font-size: 0.85em;
+            text-align: center;
+            margin-bottom: 10px;
+            display: none;
+        }
+    </style>
+</head>
+<body>
+
+<!-- ============================================== -->
+<!-- CONTENITORE AUTENTICAZIONE (LOGIN / REGISTRAZIONE) -->
+<!-- ============================================== -->
+<div id="auth-container" class="app-container active">
+    <div class="auth-wrapper">
+        <div class="auth-logo">FitnessApp</div>
+        <div class="auth-subtitle">Il tuo ecosistema di allenamento</div>
+
+        <!-- BOX LOGIN -->
+        <div id="login-box" class="auth-box active">
+            <h2 style="justify-content: center; font-size: 1.3em;">Accedi</h2>
+            <div id="login-error" class="error-msg">Credenziali non valide.</div>
+            
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="login-user" class="form-control" placeholder="Inserisci username">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="login-pass" class="form-control" placeholder="Inserisci password">
+            </div>
+            
+            <button class="btn-gradient" onclick="handleLogin()">
+                <i class="fa-solid fa-right-to-bracket"></i> Entra
+            </button>
+            
+            <div class="auth-switch">
+                Non hai un account? <span onclick="switchAuthView('register')">Registrati</span>
+            </div>
+        </div>
+
+        <!-- BOX REGISTRAZIONE -->
+        <div id="register-box" class="auth-box">
+            <h2 style="justify-content: center; font-size: 1.3em;">Crea Profilo</h2>
+            <p style="color: var(--text-secondary); font-size: 0.8em; text-align: center; margin-bottom: 20px;">
+                Questi dati serviranno all'intelligenza dell'app per generare la tua dieta e l'allenamento perfetti.
+            </p>
+            <div id="reg-error" class="error-msg">Compila tutti i campi richiesti.</div>
+
+            <div class="form-group">
+                <label>Username</label>
+                <input type="text" id="reg-user" class="form-control" placeholder="Scegli uno username">
+            </div>
+            <div class="form-group">
+                <label>Password</label>
+                <input type="password" id="reg-pass" class="form-control" placeholder="Scegli una password">
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid var(--border-color); margin: 20px 0;">
+
+            <div class="form-group">
+                <label>Nome Reale</label>
+                <input type="text" id="reg-nome" class="form-control" placeholder="Es. Mario">
+            </div>
+            <div class="form-group" style="display: flex; gap: 10px;">
+                <div style="flex: 1;">
+                    <label>Peso (kg)</label>
+                    <input type="number" id="reg-peso" class="form-control" placeholder="Es. 70">
+                </div>
+                <div style="flex: 1;">
+                    <label>Altezza (cm)</label>
+                    <input type="number" id="reg-altezza" class="form-control" placeholder="Es. 180">
+                </div>
+            </div>
+            <div class="form-group" style="display: flex; gap: 10px;">
+                <div style="flex: 1;">
+                    <label>Età</label>
+                    <input type="number" id="reg-eta" class="form-control" placeholder="Es. 29">
+                </div>
+                <div style="flex: 1;">
+                    <label>Obiettivo</label>
+                    <select id="reg-goal" class="form-control" style="cursor: pointer;">
+                        <option value="deflate">Sgonfia Pancia & Massa Magra</option>
+                        <option value="mass">Solo Massa Muscolare</option>
+                        <option value="loss">Definizione / Dimagrimento</option>
+                    </select>
+                </div>
+            </div>
+            <div class="form-group">
+                <label>Livello di Attività Attuale</label>
+                <select id="reg-activity" class="form-control" style="cursor: pointer;">
+                    <option value="sedentary">Principiante / Sedentario (0-1 volta/sett.)</option>
+                    <option value="moderate" selected>Intermedio / Moderato (2-3 volte/sett.)</option>
+                    <option value="intense">Avanzato / Intenso (4+ volte/sett.)</option>
+                </select>
+            </div>
+
+            <button class="btn-gradient" onclick="handleRegister()">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> Registrati e Genera Piano
+            </button>
+
+            <div class="auth-switch">
+                Hai già un account? <span onclick="switchAuthView('login')">Accedi</span>
+            </div>
+        </div>
+    </div>
+</div>
+
+<!-- ============================================== -->
+<!-- CONTENITORE MAIN APP (Visibile solo se loggati) -->
+<!-- ============================================== -->
+<div id="main-container" class="app-container main-app">
+    
+    <!-- Top Header -->
+    <header class="app-header">
+        <div class="app-logo-small">FitnessApp</div>
+        <div class="header-actions">
+            <span id="header-user-name" style="font-weight: 600; font-size: 0.9em; margin-right: 10px;">Ciao, User</span>
+            <i class="fa-solid fa-right-from-bracket" title="Logout" onclick="handleLogout()"></i>
+        </div>
+    </header>
+
+    <!-- 1. SEZIONE DIETA (Ora è la prima schermata) -->
+    <section id="tab-diet" class="content-section active">
+        <h2><i class="fa-solid fa-utensils"></i> Dieta Giornaliera</h2>
+        <p style="color: var(--text-secondary); font-size: 0.85em; margin-bottom: 15px;">Piano alimentare generato in base ai tuoi obiettivi biometrici.</p>
+        
+        <select id="diet-day-select" class="dropdown-select" onchange="loadDietDay()">
+            <option value="Lunedì">Lunedì</option>
+            <option value="Martedì">Martedì</option>
+            <option value="Mercoledì">Mercoledì</option>
+            <option value="Giovedì">Giovedì</option>
+            <option value="Venerdì">Venerdì</option>
+            <option value="Sabato">Sabato</option>
+            <option value="Domenica">Domenica</option>
+        </select>
+
+        <div id="diet-cards-container">
+            <!-- Piatti della giornata -->
+        </div>
+
+        <div class="btn-add-card" onclick="addPasto()"><i class="fa-solid fa-plus"></i> Aggiungi nuovo pasto</div>
+    </section>
+
+    <!-- 2. SEZIONE ALLENAMENTO (CORSA/WORKOUT) -->
+    <section id="tab-workout" class="content-section">
+        <h2><i class="fa-solid fa-person-running"></i> Programma Allenamento</h2>
+        <p style="color: var(--text-secondary); font-size: 0.85em; margin-bottom: 15px;">Scheda mensile calcolata sul tuo livello di attività.</p>
+
+        <select id="workout-week-select" class="dropdown-select" onchange="loadWorkoutWeek()">
+            <option value="Settimana 1">Settimana 1</option>
+            <option value="Settimana 2">Settimana 2</option>
+            <option value="Settimana 3">Settimana 3</option>
+            <option value="Settimana 4">Settimana 4</option>
+        </select>
+
+        <div id="workout-cards-container">
+            <!-- Allenamenti della settimana -->
+        </div>
+
+        <div class="btn-add-card" onclick="addCorsa()"><i class="fa-solid fa-plus"></i> Aggiungi giornata di allenamento</div>
+    </section>
+
+    <!-- 3. SEZIONE SPESA -->
+    <section id="tab-grocery" class="content-section">
+        <h2><i class="fa-solid fa-cart-shopping"></i> Lista della Spesa</h2>
+        <p style="color: var(--text-secondary); font-size: 0.85em; margin-bottom: 15px;">Creata in automatico dalla tua dieta. Spunta gli articoli al supermercato.</p>
+
+        <div id="grocery-cards-container">
+            <!-- Articoli spesa generati dinamicamente -->
+        </div>
+
+        <div class="btn-add-card" onclick="addSpesa()"><i class="fa-solid fa-plus"></i> Aggiungi articolo spesa</div>
+    </section>
+
+    <!-- 4. SEZIONE PROFILO & PROGRESSO (Riepilogo) -->
+    <section id="tab-profile" class="content-section">
+        <h2><i class="fa-regular fa-user"></i> Il Tuo Profilo</h2>
+        
+        <div class="app-card" style="flex-direction: column; align-items: flex-start; margin-bottom: 25px;">
+            <div style="font-size: 0.9em; color: var(--text-secondary); margin-bottom: 10px;">Dati inseriti alla registrazione:</div>
+            <div style="width: 100%; display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                <div><strong style="color:var(--text-secondary); font-size: 0.8em; text-transform: uppercase;">Nome</strong><br><span id="disp-nome">-</span></div>
+                <div><strong style="color:var(--text-secondary); font-size: 0.8em; text-transform: uppercase;">Età</strong><br><span id="disp-eta">-</span></div>
+                <div><strong style="color:var(--text-secondary); font-size: 0.8em; text-transform: uppercase;">Altezza</strong><br><span id="disp-altezza">-</span> cm</div>
+                <div><strong style="color:var(--text-secondary); font-size: 0.8em; text-transform: uppercase;">Peso Iniziale</strong><br><span id="disp-peso">-</span> kg</div>
+            </div>
+            <div style="margin-top: 15px;">
+                <strong style="color:var(--text-secondary); font-size: 0.8em; text-transform: uppercase;">Obiettivo</strong><br>
+                <span id="disp-goal" style="color: var(--accent-solid); font-weight: 600;">-</span>
+            </div>
+        </div>
+
+        <!-- Sezione Progressione Peso -->
+        <h2><i class="fa-solid fa-chart-line"></i> Aggiorna il tuo Peso</h2>
+        <div class="app-card" style="flex-direction: column; align-items: stretch; gap: 15px;">
+            <div style="display: flex; gap: 10px;">
+                <input type="number" step="0.1" id="new-weight-log" class="form-control" placeholder="Peso di oggi (es. 69.8)">
+                <button class="btn-gradient" onclick="logWeight()" style="width: auto; padding: 10px 20px; margin-top: 0;">Salva</button>
+            </div>
+            <div class="progress-log-list" id="weight-history">
+                <!-- Record peso generati dinamicamente -->
+            </div>
+        </div>
+    </section>
+
+    <!-- Bottom Navigation Bar -->
+    <nav class="bottom-nav">
+        <a class="nav-tab active" onclick="switchSection('diet', this)">
+            <i class="fa-solid fa-utensils"></i>
+            <span>Dieta</span>
+        </a>
+        <a class="nav-tab" onclick="switchSection('workout', this)">
+            <i class="fa-solid fa-person-running"></i>
+            <span>Piano</span>
+        </a>
+        <a class="nav-tab" onclick="switchSection('grocery', this)">
+            <i class="fa-solid fa-cart-shopping"></i>
+            <span>Spesa</span>
+        </a>
+        <a class="nav-tab" onclick="switchSection('profile', this)">
+            <i class="fa-regular fa-user"></i>
+            <span>Profilo</span>
+        </a>
+    </nav>
+
+</div>
+
+<script>
+    // --- DATABASE MOCK PER GLI UTENTI (Salvato in localStorage) ---
+    // Struttura: { "username1": { password: "123", profile: {...} }, "username2": {...} }
+    let usersDb = JSON.parse(localStorage.getItem('fapp_users_db')) || {};
+    let currentUser = localStorage.getItem('fapp_current_user') || null;
+
+    // --- VARIABILI DI STATO (Legate all'utente loggato) ---
+    let diet = {};
+    let workout = {};
+    let grocery = [];
+    let weightHistory = [];
+
+    // --- DATABASE DELLE SOSTITUZIONI ALIMENTARI ---
+    const foodSubstitutes = {
+        "Colazione": [
+            "2 Uova strapazzate + 2 fette riso tostate + Tè verde",
+            "150g Yogurt greco senza lattosio + 40g fiocchi d'avena",
+            "Pancake proteico (150ml albume + 40g farina d'avena)",
+            "Porridge caldo (45g avena + acqua) + 1 cucchiaio burro arachidi"
+        ],
+        "Pranzo": [
+            "80g Riso Basmati + 150g Petto di pollo ai ferri + verdure",
+            "80g Cous cous + 120g Tonno al naturale + carote lesse",
+            "90g Pasta di riso + 140g Fesa di tacchino al limone",
+            "200g Patate lesse + 150g Filetto di merluzzo + zucchine"
+        ],
+        "Spuntino": [
+            "15 Mandorle o Noci",
+            "1 Vasetto di yogurt greco al naturale",
+            "3 Gallette di riso + 50g bresaola",
+            "1 Banana matura"
+        ],
+        "Cena": [
+            "150g Salmone al vapore + 200g Patate al forno",
+            "160g Hamburger di manzo magro + verdure grigliate",
+            "200g Sgombro al forno + zucca al forno",
+            "150g Petto di pollo alle erbe + patate schiacciate"
+        ]
+    };
+
+    // Database di Base
+    const defaultDietBase = {
+        "Lunedì": [
+            { type: "Colazione", desc: "150g Yogurt greco 0% + 40g fiocchi d'avena" },
+            { type: "Pranzo", desc: "80g Riso Basmati + 150g Petto di pollo + zucchine" },
+            { type: "Spuntino", desc: "15 Mandorle sgusciate" },
+            { type: "Cena", desc: "200g Merluzzo al forno + 200g Patate lesse + finocchi cotti" }
+        ],
+        "Martedì": [
+            { type: "Colazione", desc: "2 Uova strapazzate + 2 fette biscottate + Tè verde" },
+            { type: "Pranzo", desc: "80g Cous cous + 112g Tonno al naturale + carote" },
+            { type: "Spuntino", desc: "Yogurt bianco magro" },
+            { type: "Cena", desc: "150g Fesa di tacchino ai ferri + Spinaci + 3 gallette" }
+        ],
+        "Mercoledì": [
+            { type: "Colazione", desc: "Pancake proteico d'avena + caffè" },
+            { type: "Pranzo", desc: "80g Riso + 150g Pollo a cubetti + verdure" },
+            { type: "Spuntino", desc: "Una banana matura" },
+            { type: "Cena", desc: "150g Hamburger di manzo grigliato + 200g Zucca" }
+        ],
+        "Giovedì": [
+            { type: "Colazione", desc: "150g Yogurt greco + 10 Mandorle" },
+            { type: "Pranzo", desc: "80g Pasta di farro + 100g Fiocchi di latte magri" },
+            { type: "Spuntino", desc: "3 Gallette di riso + 50g fesa" },
+            { type: "Cena", desc: "180g Platessa + Fagiolini lessi + 200g Patate" }
+        ],
+        "Venerdì": [
+            { type: "Colazione", desc: "2 Uova sode + 30g Fiocchi d'avena" },
+            { type: "Pranzo", desc: "80g Riso + 150g Spezzatino di tacchino al vapore" },
+            { type: "Spuntino", desc: "Yogurt magro" },
+            { type: "Cena", desc: "150g Petto di pollo + carote lesse" }
+        ],
+        "Sabato": [
+            { type: "Colazione", desc: "Porridge caldo + noci" },
+            { type: "Pranzo", desc: "150g Bistecca di manzo magra + carote lesse + 80g riso" },
+            { type: "Spuntino", desc: "15 Mandorle" },
+            { type: "Cena", desc: "Pasto Libero Digeribile (es. Pizza marinara / Sushi semplice)" }
+        ],
+        "Domenica": [
+            { type: "Colazione", desc: "150g Yogurt greco + mirtilli" },
+            { type: "Pranzo", desc: "Pollo arrosto senza pelle + 250g Patate al forno" },
+            { type: "Spuntino", desc: "1 Mela cotta" },
+            { type: "Cena", desc: "Passato di zucchine e carote + 2 uova" }
+        ]
+    };
+
+    // --- LOGICA DI AUTENTICAZIONE E INIZIALIZZAZIONE ---
+    window.onload = function() {
+        checkAuthStatus();
+    };
+
+    function checkAuthStatus() {
+        if (currentUser && usersDb[currentUser]) {
+            // Utente loggato
+            document.getElementById('auth-container').classList.remove('active');
+            document.getElementById('main-container').classList.add('active');
+            
+            // Imposta header
+            document.getElementById('header-user-name').innerText = `Ciao, ${usersDb[currentUser].profile.nome}`;
+            
+            // Carica dati specifici dell'utente
+            loadUserData();
+            
+            // Popola UI
+            populateProfileTab();
+            loadDietDay();
+            loadWorkoutWeek();
+            renderGrocery();
+            renderWeightHistory();
+        } else {
+            // Nessun utente loggato, mostra schermata login
+            document.getElementById('auth-container').classList.add('active');
+            document.getElementById('main-container').classList.remove('active');
+            switchAuthView('login');
+        }
+    }
+
+    function switchAuthView(view) {
+        document.getElementById('login-box').classList.remove('active');
+        document.getElementById('register-box').classList.remove('active');
+        document.getElementById('login-error').style.display = 'none';
+        document.getElementById('reg-error').style.display = 'none';
+
+        if(view === 'login') {
+            document.getElementById('login-box').classList.add('active');
+        } else {
+            document.getElementById('register-box').classList.add('active');
+        }
+    }
+
+    function handleLogin() {
+        const user = document.getElementById('login-user').value.trim();
+        const pass = document.getElementById('login-pass').value;
+
+        if (usersDb[user] && usersDb[user].password === pass) {
+            currentUser = user;
+            localStorage.setItem('fapp_current_user', currentUser);
+            document.getElementById('login-user').value = '';
+            document.getElementById('login-pass').value = '';
+            checkAuthStatus();
+        } else {
+            document.getElementById('login-error').style.display = 'block';
+        }
+    }
+
+    function handleRegister() {
+        const user = document.getElementById('reg-user').value.trim();
+        const pass = document.getElementById('reg-pass').value;
+        const nome = document.getElementById('reg-nome').value.trim() || 'Utente';
+        const peso = parseFloat(document.getElementById('reg-peso').value) || 70;
+        const altezza = parseFloat(document.getElementById('reg-altezza').value) || 170;
+        const eta = parseInt(document.getElementById('reg-eta').value) || 30;
+        const goal = document.getElementById('reg-goal').value;
+        const activity = document.getElementById('reg-activity').value;
+
+        if (!user || !pass) {
+            document.getElementById('reg-error').innerText = "Inserisci Username e Password validi.";
+            document.getElementById('reg-error').style.display = 'block';
+            return;
+        }
+
+        if (usersDb[user]) {
+            document.getElementById('reg-error').innerText = "Username già in uso.";
+            document.getElementById('reg-error').style.display = 'block';
+            return;
+        }
+
+        // Crea nuovo utente
+        usersDb[user] = {
+            password: pass,
+            profile: { nome, peso, altezza, eta, goal, activity }
+        };
+        localStorage.setItem('fapp_users_db', JSON.stringify(usersDb));
+
+        // Imposta come loggato
+        currentUser = user;
+        localStorage.setItem('fapp_current_user', currentUser);
+
+        // Genera piani base per questo utente
+        generateInitialPlansForNewUser(user, usersDb[user].profile);
+
+        // Vai all'app
+        checkAuthStatus();
+        
+        // Messaggio di benvenuto
+        setTimeout(() => {
+            alert(`Benvenuto ${nome}! I tuoi piani sono stati generati con successo in base ai tuoi dati.`);
+        }, 500);
+    }
+
+    function handleLogout() {
+        if(confirm("Vuoi davvero uscire dal tuo account?")) {
+            currentUser = null;
+            localStorage.removeItem('fapp_current_user');
+            
+            // Resetta i tab alla prima voce
+            document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+            document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+            document.getElementById('tab-diet').classList.add('active');
+            document.querySelector('.nav-tab').classList.add('active'); // Il primo è dieta
+
+            checkAuthStatus();
+        }
+    }
+
+    // --- LOGICA GENERATORE DI PIANI (Richiamata alla registrazione) ---
+    function generateInitialPlansForNewUser(username, profile) {
+        
+        // 1. Clona la dieta base
+        let newDiet = JSON.parse(JSON.stringify(defaultDietBase));
+
+        // 2. Genera Workout in base all'attività e obiettivo
+        let newWorkout = {};
+        if (profile.activity === 'sedentary') {
+            newWorkout = {
+                "Settimana 1": [
+                    { day: "Giorno 1 - Inizio Dolce", desc: "10 min riscaldamento + 20 min camminata veloce + 5 min relax" },
+                    { day: "Giorno 2 - Alternato", desc: "10 min riscaldamento + 8 ripetizioni: [1 min corsa leggera / 2 min camminata]" }
+                ],
+                "Settimana 2": [
+                    { day: "Giorno 1 - Base", desc: "10 min riscaldamento + 25 min camminata veloce" },
+                    { day: "Giorno 2 - Alternato", desc: "10 min riscaldamento + 10 ripetizioni: [1 min corsa / 1.5 min camminata]" }
+                ],
+                "Settimana 3": [
+                    { day: "Giorno 1 - Costruzione", desc: "10 min riscaldamento + 10 min corsa lenta + 15 min camminata" },
+                    { day: "Giorno 2 - Alternato", desc: "6 ripetizioni: [2 min corsa / 1 min camminata]" }
+                ],
+                "Settimana 4": [
+                    { day: "Giorno 1 - Resistenza", desc: "15 min corsa lenta + 15 min camminata" },
+                    { day: "Giorno 2 - Test", desc: "Prova a completare 4km correndo il più possibile" }
+                ]
+            };
+        } else {
+            // Moderate / Intense
+            newWorkout = {
+                "Settimana 1": [
+                    { day: "Giorno 1 - Fondo Lento", desc: "10 min risc. + 40 min corsa a ritmo conversazione + 5 min relax" },
+                    { day: "Giorno 2 - Fartlek", desc: "10 min risc. + 10x [1 min veloce / 1 min lento] + 5 min relax" },
+                    { day: "Giorno 3 - Lungo", desc: "10 min risc. + 50 min corsa continua" }
+                ],
+                "Settimana 2": [
+                    { day: "Giorno 1 - Fondo", desc: "10 min risc. + 45 min corsa a ritmo medio" },
+                    { day: "Giorno 2 - Ripetute", desc: "12 min risc. + 6x [2 min veloci / 1.5 min camminata]" },
+                    { day: "Giorno 3 - Lungo", desc: "10 min risc. + 60 min corsa facile" }
+                ],
+                "Settimana 3": [
+                    { day: "Giorno 1 - Progressivo", desc: "10 min risc. + 20m lenti + 15m medi + 5m veloci" },
+                    { day: "Giorno 2 - Ripetute Lunghe", desc: "12 min risc. + 4x [3 min veloci / 2 min recupero]" },
+                    { day: "Giorno 3 - Lungo", desc: "10 min risc. + 70 min corsa facile" }
+                ],
+                "Settimana 4": [
+                    { day: "Giorno 1 - Scarico", desc: "10 min risc. + 30 min corsa molto rilassata" },
+                    { day: "Giorno 2 - Attivazione", desc: "10 min risc. + 8x [1 min forte / 1 min piano]" },
+                    { day: "Giorno 3 - Test", desc: "Test sui 10 km al miglior ritmo possibile" }
+                ]
+            };
+        }
+
+        // Modifica in base all'obiettivo
+        if (profile.goal === "mass") {
+            Object.keys(newWorkout).forEach(week => {
+                newWorkout[week] = newWorkout[week].map(session => ({
+                    day: session.day,
+                    desc: session.desc + " 👉 Affianca con allenamento pesi per ipertrofia."
+                }));
+            });
+        } else if (profile.goal === "loss") {
+            Object.keys(newWorkout).forEach(week => {
+                newWorkout[week] = newWorkout[week].map(session => ({
+                    day: session.day,
+                    desc: session.desc + " 👉 Ottimo per lipolisi. Mantieni battiti in zona aerobica."
+                }));
+            });
+        }
+
+        // 3. Genera Spesa in base al peso (per le proteine)
+        let newGrocery = [
+            { name: "Petto di pollo fresco", qty: `${Math.ceil(profile.peso * 15)}g`, checked: false },
+            { name: "Fesa di tacchino", qty: `${Math.ceil(profile.peso * 10)}g`, checked: false },
+            { name: "Merluzzo / Platessa surgelati", qty: `${Math.ceil(profile.peso * 12)}g`, checked: false },
+            { name: "Uova fresche", qty: "15 pz", checked: false },
+            { name: "Riso Basmati", qty: "1 kg", checked: false },
+            { name: "Yogurt greco senza lattosio", qty: "6 vasetti", checked: false },
+            { name: "Verdura di stagione (Zucchine/Carote/Finocchi)", qty: "2.5 kg", checked: false },
+            { name: "Mandorle sgusciate", qty: "1 busta", checked: false }
+        ];
+
+        // Salva dati specifici dell'utente in localStorage usando chiavi con prefisso
+        localStorage.setItem(`fapp_diet_${username}`, JSON.stringify(newDiet));
+        localStorage.setItem(`fapp_workout_${username}`, JSON.stringify(newWorkout));
+        localStorage.setItem(`fapp_grocery_${username}`, JSON.stringify(newGrocery));
+        
+        // Inizializza storico peso col peso di registrazione
+        const now = new Date();
+        const dateStr = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`;
+        const initialWeightHistory = [{ date: dateStr, val: profile.peso }];
+        localStorage.setItem(`fapp_weight_${username}`, JSON.stringify(initialWeightHistory));
+    }
+
+    // --- GESTIONE DATI UTENTE CORRENTE ---
+    function loadUserData() {
+        // Carica dai salvataggi specifici dell'utente loggato
+        diet = JSON.parse(localStorage.getItem(`fapp_diet_${currentUser}`)) || {};
+        workout = JSON.parse(localStorage.getItem(`fapp_workout_${currentUser}`)) || {};
+        grocery = JSON.parse(localStorage.getItem(`fapp_grocery_${currentUser}`)) || [];
+        weightHistory = JSON.parse(localStorage.getItem(`fapp_weight_${currentUser}`)) || [];
+    }
+
+    function saveUserData() {
+        if (!currentUser) return;
+        localStorage.setItem(`fapp_diet_${currentUser}`, JSON.stringify(diet));
+        localStorage.setItem(`fapp_workout_${currentUser}`, JSON.stringify(workout));
+        localStorage.setItem(`fapp_grocery_${currentUser}`, JSON.stringify(grocery));
+        localStorage.setItem(`fapp_weight_${currentUser}`, JSON.stringify(weightHistory));
+    }
+
+    // --- NAVIGAZIONE TABS ---
+    function switchSection(tabId, element) {
+        document.querySelectorAll('.content-section').forEach(sec => sec.classList.remove('active'));
+        document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+        
+        document.getElementById(`tab-${tabId}`).classList.add('active');
+        element.classList.add('active');
+    }
+
+    // --- POPOLARE SCHERMATA PROFILO ---
+    function populateProfileTab() {
+        const p = usersDb[currentUser].profile;
+        document.getElementById('disp-nome').innerText = p.nome;
+        document.getElementById('disp-eta').innerText = p.eta;
+        document.getElementById('disp-altezza').innerText = p.altezza;
+        document.getElementById('disp-peso').innerText = p.peso;
+        
+        let goalText = "";
+        if(p.goal === 'deflate') goalText = "Sgonfia Pancia & Massa Magra";
+        if(p.goal === 'mass') goalText = "Massa Muscolare";
+        if(p.goal === 'loss') goalText = "Dimagrimento / Definizione";
+        document.getElementById('disp-goal').innerText = goalText;
+    }
+
+    function logWeight() {
+        const weightInput = document.getElementById('new-weight-log');
+        const weight = parseFloat(weightInput.value);
+        if (!weight || isNaN(weight)) return;
+
+        const now = new Date();
+        const dateStr = `${now.getDate()}/${now.getMonth() + 1}/${now.getFullYear()}`;
+        
+        weightHistory.unshift({ date: dateStr, val: weight });
+        weightInput.value = '';
+        saveUserData();
+        renderWeightHistory();
+    }
+
+    function renderWeightHistory() {
+        const container = document.getElementById('weight-history');
+        container.innerHTML = '';
+        if (weightHistory.length === 0) {
+            container.innerHTML = `<p style="color: var(--text-secondary); font-size:0.9em; text-align:center;">Nessun dato registrato.</p>`;
+            return;
+        }
+        weightHistory.forEach((log) => {
+            container.innerHTML += `
+                <div class="progress-row">
+                    <span style="color: var(--text-secondary); font-size:0.9em;">📅 ${log.date}</span>
+                    <strong style="color: var(--success);">${log.val} kg</strong>
+                </div>
+            `;
+        });
+    }
+
+    // --- LOGICA DIETA ---
+    function loadDietDay() {
+        if(Object.keys(diet).length === 0) return;
+        const select = document.getElementById('diet-day-select');
+        const selectedDay = select.value;
+        const container = document.getElementById('diet-cards-container');
+        container.innerHTML = '';
+
+        const meals = diet[selectedDay] || [];
+        meals.forEach((meal, index) => {
+            container.innerHTML += `
+                <div class="app-card">
+                    <div class="card-info">
+                        <div class="card-tag">${meal.type}</div>
+                        <div class="card-title">${meal.desc}</div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="action-icon" title="Sostituisci Alimento" onclick="sostituisciAlimento('${selectedDay}', ${index}, '${meal.type}')">
+                            <i class="fa-solid fa-arrows-rotate" style="color: var(--success);"></i>
+                        </button>
+                        <button class="action-icon" title="Modifica" onclick="editPasto('${selectedDay}', ${index})">
+                            <i class="fa-regular fa-pen-to-square"></i>
+                        </button>
+                        <button class="action-icon delete" title="Elimina" onclick="deletePasto('${selectedDay}', ${index})">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function sostituisciAlimento(day, index, type) {
+        const list = foodSubstitutes[type] || foodSubstitutes["Colazione"];
+        const currentDesc = diet[day][index].desc;
+        let available = list.filter(item => item !== currentDesc);
+        if (available.length === 0) available = list;
+        
+        const randomSub = available[Math.floor(Math.random() * available.length)];
+        diet[day][index].desc = randomSub;
+        
+        saveUserData();
+        loadDietDay();
+    }
+
+    function addPasto() {
+        const day = document.getElementById('diet-day-select').value;
+        const type = prompt("Tipo di pasto (es. Colazione, Pranzo, Spuntino, Cena):");
+        if (!type) return;
+        const desc = prompt("Inserisci l'alimento o la ricetta:");
+        if (!desc) return;
+
+        if(!diet[day]) diet[day] = [];
+        diet[day].push({ type, desc });
+        saveUserData();
+        loadDietDay();
+    }
+
+    function editPasto(day, index) {
+        const meal = diet[day][index];
+        const newDesc = prompt(`Modifica l'alimento per ${meal.type}:`, meal.desc);
+        if (newDesc === null || newDesc.trim() === "") return;
+
+        diet[day][index].desc = newDesc;
+        saveUserData();
+        loadDietDay();
+    }
+
+    function deletePasto(day, index) {
+        if (confirm("Eliminare questo pasto?")) {
+            diet[day].splice(index, 1);
+            saveUserData();
+            loadDietDay();
+        }
+    }
+
+    // --- LOGICA WORKOUT ---
+    function loadWorkoutWeek() {
+        if(Object.keys(workout).length === 0) return;
+        const week = document.getElementById('workout-week-select').value;
+        const container = document.getElementById('workout-cards-container');
+        container.innerHTML = '';
+
+        const workouts = workout[week] || [];
+        workouts.forEach((item, index) => {
+            container.innerHTML += `
+                <div class="app-card">
+                    <div class="card-info">
+                        <div class="card-tag">Workout</div>
+                        <div class="card-title">${item.day}</div>
+                        <div class="card-desc">${item.desc}</div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="action-icon" title="Modifica" onclick="editCorsa('${week}', ${index})">
+                            <i class="fa-regular fa-pen-to-square"></i>
+                        </button>
+                        <button class="action-icon delete" title="Elimina" onclick="deleteCorsa('${week}', ${index})">
+                            <i class="fa-regular fa-trash-can"></i>
+                        </button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function addCorsa() {
+        const week = document.getElementById('workout-week-select').value;
+        const day = prompt("Nome allenamento (es. Giorno 4):");
+        if (!day) return;
+        const desc = prompt("Descrivi l'allenamento (tempi, andatura):");
+        if (!desc) return;
+
+        if(!workout[week]) workout[week] = [];
+        workout[week].push({ day, desc });
+        saveUserData();
+        loadWorkoutWeek();
+    }
+
+    function editCorsa(week, index) {
+        const item = workout[week][index];
+        const newDay = prompt("Modifica il titolo:", item.day);
+        if (newDay === null) return;
+        const newDesc = prompt("Modifica la descrizione:", item.desc);
+        if (newDesc === null) return;
+
+        workout[week][index] = { day: newDay, desc: newDesc };
+        saveUserData();
+        loadWorkoutWeek();
+    }
+
+    function deleteCorsa(week, index) {
+        if (confirm("Eliminare questa sessione?")) {
+            workout[week].splice(index, 1);
+            saveUserData();
+            loadWorkoutWeek();
+        }
+    }
+
+    // --- LOGICA SPESA ---
+    function renderGrocery() {
+        const container = document.getElementById('grocery-cards-container');
+        container.innerHTML = '';
+
+        if (grocery.length === 0) {
+            container.innerHTML = `<p style="color: var(--text-secondary); text-align:center; padding: 20px;">La spesa è vuota.</p>`;
+            return;
+        }
+
+        grocery.forEach((item, index) => {
+            container.innerHTML += `
+                <div class="app-card ${item.checked ? 'in-cart' : ''}">
+                    <div style="display: flex; align-items: center; flex-grow: 1;">
+                        <div class="cart-checkbox ${item.checked ? 'checked' : ''}" onclick="toggleGrocery(${index})">
+                            <i class="fa-solid fa-check"></i>
+                        </div>
+                        <div class="card-info">
+                            <div class="card-title">${item.name}</div>
+                            <div class="card-desc">Quantità: <strong>${item.qty}</strong></div>
+                        </div>
+                    </div>
+                    <div class="card-actions">
+                        <button class="action-icon" onclick="editSpesaItem(${index})"><i class="fa-regular fa-pen-to-square"></i></button>
+                        <button class="action-icon delete" onclick="deleteSpesaItem(${index})"><i class="fa-regular fa-trash-can"></i></button>
+                    </div>
+                </div>
+            `;
+        });
+    }
+
+    function toggleGrocery(index) {
+        grocery[index].checked = !grocery[index].checked;
+        saveUserData();
+        renderGrocery();
+    }
+
+    function addSpesa() {
+        const name = prompt("Nome articolo:");
+        if (!name) return;
+        const qty = prompt("Quantità (es. 1.2 kg, 4 scatole):");
+        if (!qty) return;
+
+        grocery.push({ name, qty, checked: false });
+        saveUserData();
+        renderGrocery();
+    }
+
+    function editSpesaItem(index) {
+        const item = grocery[index];
+        const newName = prompt("Modifica articolo:", item.name);
+        if (newName === null) return;
+        const newQty = prompt("Modifica quantità:", item.qty);
+        if (newQty === null) return;
+
+        grocery[index].name = newName;
+        grocery[index].qty = newQty;
+        saveUserData();
+        renderGrocery();
+    }
+
+    function deleteSpesaItem(index) {
+        if (confirm("Rimuovere questo articolo?")) {
+            grocery.splice(index, 1);
+            saveUserData();
+            renderGrocery();
+        }
+    }
+</script>
+</body>
+</html>
